@@ -23,6 +23,9 @@ void GameLogic::takeTurn(Player* player)
 
 	console.displayDice(player->getDie(), player->getHandSize());
 
+	//cout << calcScore(player->getDie(), player->getHandSize(), 6) << endl;
+	//cout << calcScore(player->getDie(), player->getHandSize(), 7) << endl;
+
 	vector<string> turnMenu = { "Re-roll all dice", "Re-roll select dice", "Log score (end turn)" };
 	vector<string> diceMenu = { "Add die to re-roll", "Keep die" };
 	vector<string> rerollMenu = { "Re-roll selected dice", "Choose dice again" };
@@ -79,23 +82,186 @@ void GameLogic::takeTurn(Player* player)
 			break;
 		}
 	}
-	score(player);
+	logScore(player);
 }
 
 void GameLogic::playRound()
 {
 	for (int i = 0; i < playerCount; i++)
 	{
+		console.displayText("\nPlayer " + to_string(i + 1) + "'s turn\n\n");
 		takeTurn(players + i);
 	}
 }
 
 void GameLogic::playGame()
 {
+	for (int round = 1; round <= 13; round++)
+	{
+		console.displayText("\nRound " + to_string(round));
+		playRound();
+	}
 
+	for (int i = 0; i < playerCount; i++)
+		calcFinalScore(players + i); // does the math and sends it to the console
 }
 
-void GameLogic::score(Player* player)
+int GameLogic::calcScore(Player* player, int category)
 {
+	int tally[7] = { 0 };
+	for (int i = 0; i < player->getHandSize(); i++)
+		tally[player->getDie(i)->getFaceValue()]++;
+	int longestStraight = 0, inARow = 0, ofAKind = tally[1];
+	bool two = false, three = false;
 
+	for (int i = 1; i <= 6; i++)
+	{
+		if (tally[i] > ofAKind)
+			ofAKind = tally[i];
+
+		if (tally[i] != 0)
+			inARow++;
+		else
+			inARow = 0;
+		if (inARow > longestStraight)
+			longestStraight = inARow;
+
+		if (tally[i] == 2)
+			two = true;
+		else if (tally[i] == 3)
+			three = true;
+	}
+
+	// to account for joker rules
+	bool joker = false;
+	if (player->getScore(11) == 50 && ofAKind >= 5) 
+	{
+		joker = true;
+		player->addYahtzeeBonus();
+	}
+
+	int tempScore = 0;
+
+	switch (category)
+	{
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5: // score categories one through six
+		for (int i = 0; i < player->getHandSize(); i++)
+		{
+			if (player->getDie(i)->getFaceValue() == category + 1)
+				tempScore += player->getDie(i)->getFaceValue();
+		}
+		return tempScore;
+		break;
+	case 7: // four of a kind
+		if (ofAKind < 4)
+			return 0;
+	case 6: // three of a kind
+		if (ofAKind < 3)
+			return 0;
+	case 12: // chance
+		for (int i = 0; i < player->getHandSize(); i++)
+			tempScore += player->getDie(i)->getFaceValue();
+		return tempScore;
+		break;
+	case 8: // full house
+		if ((two && three) || joker)
+			return 25;
+		break;
+	case 9: // small straight
+		if ((longestStraight >= 4) || joker)
+			return 30;
+		break;
+	case 10: // large straight
+		if ((longestStraight >= 5) || joker)
+			return 40;
+		break;
+	case 11: // yahtzee
+		if (ofAKind >= 5)
+			return 50;
+		break;
+	default: 
+		return 0;
+	}
+	return 0;
+}
+
+void GameLogic::calcFinalScore(Player* player)
+{
+	int upperTotal = 0;
+	int lowerTotal = 0;
+
+	vector<string> scoreSheet = 
+	{ "Aces", "Twos", "Threes", "Fours", "Fives", "Sixes",
+		"Total Score", "Bonus", "Total", 
+		"Three of a Kind", "Four of a Kind", "Full House",
+		"Short Straight", "Long Straight", "YAHTZEE", "Chance",
+		"YAHTZEE BONUS", "Lower Total", "Upper Total", "Grand Total"};
+
+	for (int i = 0; i <= 5; i++) // aces through sixes
+	{
+		upperTotal += player->getScore(i);
+		scoreSheet[i] += " [" + to_string(player->getScore(i)) + "]\n";
+	}
+	scoreSheet[6] += " [" + to_string(upperTotal) + "]\n"; // upper total before bonus
+	if (upperTotal >= 63)
+	{
+		scoreSheet[7] += " [35]\n"; // bonus if earned
+		upperTotal += 35;
+	}
+	else
+		scoreSheet[7] += " [0]\n"; // bonus if not earned
+	scoreSheet[8] += " [" + to_string(upperTotal) + "]\n"; // upper total after bonus
+
+	for (int i = 9; i <= 15; i++) // three of a kind through chance
+	{
+		lowerTotal += player->getScore(i - 3);
+		scoreSheet[i] += " [" + to_string(player->getScore(i - 3)) + "]\n";
+	}
+	scoreSheet[16] += " [" + to_string(player->getYahtzeeBonus()) + "]\n"; // yahtzee bonus
+	lowerTotal += player->getYahtzeeBonus();
+
+	scoreSheet[17] += " [" + to_string(lowerTotal) + "]\n"; // lower total
+	scoreSheet[18] += " [" + to_string(upperTotal) + "]\n"; // upper total
+	scoreSheet[19] += " [" + to_string(lowerTotal + upperTotal) + "]\n"; // grand total
+
+	for (int i = 0; i < scoreSheet.size(); i++)
+		console.displayText(scoreSheet[i]);
+}
+
+void GameLogic::logScore(Player* player)
+{
+	vector<string> scoreMenu = 
+	{ "Aces", "Twos", "Threes", "Fours", "Fives", "Sixes",
+		"Three of a Kind", "Four of a Kind", "Full House", 
+		"Short Straight", "Long Straight", "YAHTZEE", "Chance" };
+
+	for (int i = 0; i < 13; i++)
+	{
+		if (player->getScore(i) != -1)
+			scoreMenu[i] += " [" + to_string(player->getScore(i)) + "]";
+		else
+		{
+			scoreMenu[i] += " [empty]";
+			scoreMenu[i] += " <-(" + to_string(calcScore(player, i)) + ")";
+		}
+	}
+
+	bool slotFilled = false;
+	int choice;
+	do
+	{
+		choice = console.getMenuChoice(scoreMenu);
+		if (player->getScore(choice - 1) == -1) // if the slot is empty
+		{
+			player->setScore(choice - 1, calcScore(player, choice - 1));
+			slotFilled = true;
+		}
+		else
+			console.displayText("Slot already filled. Please chose another.\n");
+	} while (!slotFilled);
 }

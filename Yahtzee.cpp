@@ -11,5 +11,5 @@ using namespace std;
 int main()
 {
 	GameLogic game;
-	game.playRound();
+	game.playGame();
 }

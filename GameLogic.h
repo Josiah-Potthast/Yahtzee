@@ -17,6 +17,8 @@ public:
 	void takeTurn(Player* player);
 	void playRound();
 	void playGame();
-	void score(Player* player);
+	int calcScore(Player* player, int category);
+	void calcFinalScore(Player* player);
+	void logScore(Player* player);
 };
 

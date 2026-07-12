@@ -3,11 +3,12 @@
 class Player
 {
 private:
-	int scores[13] = { -1 }; // using -1 to differentiate between an empty box and a zero in a box
+	int scores[13];
 	// Category order:
-	// ones, twos, threes, fours, fives, sixs, 
+	// aces(ones), twos, threes, fours, fives, sixs, 
 	// threeOfAKind, fourOfAKInd, fullHouse, 
 	// smallStraight, largeStraight, yahtzee, chance;
+	int yahtzeeBonus;
 	Die* dice;
 	const int handSize;
 public:
@@ -16,7 +17,9 @@ public:
 	~Player();
 	Die* getDie(int dieNum = 0); // starting from zero to avoid an off-by-one error
 	int getHandSize() const;
+	int getYahtzeeBonus() const;
 	int getScore(int category) const;
+	void addYahtzeeBonus();
 	void setScore(int category, int value);
 	void rollDie(int dieNum);
 	void rollAllDice();

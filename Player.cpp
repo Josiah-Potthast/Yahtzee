@@ -7,6 +7,9 @@ Player::Player(int sizeOfHand) : Player(new Die[sizeOfHand], sizeOfHand)
 Player::Player(Die* dieHand, int size) : handSize(size)
 {
 	dice = dieHand;
+	for (int i = 0; i < 13; i++)
+		scores[i] = -1; // using -1 to differentiate between an empty box and a zero in a box
+	yahtzeeBonus = 0;
 }
 
 Player::~Player()
@@ -25,9 +28,19 @@ int Player::getHandSize() const
 	return handSize;
 }
 
+int Player::getYahtzeeBonus() const
+{
+	return yahtzeeBonus;
+}
+
 int Player::getScore(int category) const
 {
 	return scores[category];
+}
+
+void Player::addYahtzeeBonus()
+{
+	yahtzeeBonus += 100;
 }
 
 void Player::setScore(int category, int value)
