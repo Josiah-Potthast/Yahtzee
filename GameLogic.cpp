@@ -15,23 +15,20 @@ GameLogic::~GameLogic()
 	players = nullptr;
 }
 
+// controls the rolling of the dice
+// provides two options for re-rolling and a third to score early
 void GameLogic::takeTurn(Player* player)
 {
-	// use ConsoleUI to interact with player
-
 	player->rollAllDice();
 
 	console.displayDice(player->getDie(), player->getHandSize());
-
-	//cout << calcScore(player->getDie(), player->getHandSize(), 6) << endl;
-	//cout << calcScore(player->getDie(), player->getHandSize(), 7) << endl;
 
 	vector<string> turnMenu = { "Re-roll all dice", "Re-roll select dice", "Log score (end turn)" };
 	vector<string> diceMenu = { "Add die to re-roll", "Keep die" };
 	vector<string> rerollMenu = { "Re-roll selected dice", "Choose dice again" };
 	int choice;
 
-	for (int i = 0; i < 2; i++) // two possible rolls after the initial one
+	for (int roll = 2; roll <= 3; roll++) // two possible rolls after the initial one
 	{
 		choice = console.getMenuChoice(turnMenu);
 
@@ -79,12 +76,14 @@ void GameLogic::takeTurn(Player* player)
 		}
 		else if (choice == 3) // log score
 		{
-			break;
+			break; // ends turn (the loop) early
 		}
 	}
 	logScore(player);
 }
 
+// each round gives each player a turn, 
+// displaying their current scores at the start of each
 void GameLogic::playRound()
 {
 	for (int i = 0; i < playerCount; i++)
@@ -98,6 +97,8 @@ void GameLogic::playRound()
 	}
 }
 
+// plays 13 rounds, then displays the final scores for each player
+// and declares a winner
 void GameLogic::playGame()
 {
 	for (int round = 1; round <= 13; round++)
@@ -124,6 +125,8 @@ void GameLogic::playGame()
 		+ "!\n");
 }
 
+// returns the potential score that a given player's dice
+// would score in a given category
 int GameLogic::calcScore(Player* player, int category)
 {
 	int tally[7] = { 0 };
@@ -177,10 +180,10 @@ int GameLogic::calcScore(Player* player, int category)
 		break;
 	case 7: // four of a kind
 		if (ofAKind < 4)
-			return 0;
+			return 0; // if you do not have four of a kind, otherwise score as chance does
 	case 6: // three of a kind
 		if (ofAKind < 3)
-			return 0;
+			return 0; // if you do not have three of a kind, otherwise score as chance does
 	case 12: // chance
 		for (int i = 0; i < player->getHandSize(); i++)
 			tempScore += player->getDie(i)->getFaceValue();
@@ -208,6 +211,7 @@ int GameLogic::calcScore(Player* player, int category)
 	return 0;
 }
 
+// builds a final score sheet for a given player and sends it to the console
 void GameLogic::calcFinalScore(Player* player)
 {
 	int upperTotal = 0;
@@ -252,6 +256,8 @@ void GameLogic::calcFinalScore(Player* player)
 		console.displayText(scoreSheet[i]);
 }
 
+// displays current scores, potential scores of a roll, 
+// and logs the player's choice of where to score
 void GameLogic::logScore(Player* player)
 {
 	vector<string> scoreMenu = 
@@ -285,6 +291,7 @@ void GameLogic::logScore(Player* player)
 	} while (!slotFilled);
 }
 
+// builds and returns the current score sheet of a given player
 vector<string> GameLogic::getScoreSheet(Player* player)
 {
 	vector<string> scoreSheet =

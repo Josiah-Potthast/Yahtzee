@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Yahtzee.vcxproj" />
+  <Project Path="Yahtzee.vcxproj" Id="d24beade-d562-4b9d-849c-572799b19977" />
 </Solution>

@@ -1,5 +1,7 @@
 #include "ConsoleUI.h"
 
+// displays ASCII art of a hand of dice
+// only works with values 1-6
 void ConsoleUI::displayDice(Die* dice, int size)
 {
 	cout << endl;
@@ -39,6 +41,8 @@ void ConsoleUI::displayText(string message)
 	cout << message;
 }
 
+// takes in a vector of options and validates it's return value
+// to be an int between 1 and the number of elements in the vector
 int ConsoleUI::getMenuChoice(vector<string> menu)
 {
 	for (int i = 0; i < menu.size(); i++)

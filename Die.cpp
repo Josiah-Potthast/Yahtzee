@@ -5,7 +5,7 @@ using namespace std;
 
 Die::Die(int sides) : numberOfSides(sides)
 {
-	static bool seeded = false;
+	static bool seeded = false; // makes sure to only seed the generator once
 	if (!seeded)
 	{
 		srand(time(0));
