@@ -90,6 +90,10 @@ void GameLogic::playRound()
 	for (int i = 0; i < playerCount; i++)
 	{
 		console.displayText("\nPlayer " + to_string(i + 1) + "'s turn\n\n");
+		console.displayText("Current Score Sheet:\n");
+		vector<string> sheet = getScoreSheet(players + i);
+		for (int i = 0; i < 13; i++)
+			console.displayText(sheet[i]);
 		takeTurn(players + i);
 	}
 }
@@ -102,8 +106,22 @@ void GameLogic::playGame()
 		playRound();
 	}
 
+	int highestScore = 0, winningPlayer = 0;
 	for (int i = 0; i < playerCount; i++)
+	{
+		console.displayText("\nFinal score sheet for player " + to_string(i + 1) + ":\n");
 		calcFinalScore(players + i); // does the math and sends it to the console
+		if (players[i].getGrandTotal() > highestScore)
+		{
+			highestScore = players[i].getGrandTotal();
+			winningPlayer = i;
+		}
+	}
+	console.displayText("\nPlayer "
+		+ to_string(winningPlayer + 1)
+		+ " wins with a score of "
+		+ to_string(players[winningPlayer].getGrandTotal())
+		+ "!\n");
 }
 
 int GameLogic::calcScore(Player* player, int category)
@@ -196,11 +214,11 @@ void GameLogic::calcFinalScore(Player* player)
 	int lowerTotal = 0;
 
 	vector<string> scoreSheet = 
-	{ "Aces", "Twos", "Threes", "Fours", "Fives", "Sixes",
-		"Total Score", "Bonus", "Total", 
-		"Three of a Kind", "Four of a Kind", "Full House",
-		"Short Straight", "Long Straight", "YAHTZEE", "Chance",
-		"YAHTZEE BONUS", "Lower Total", "Upper Total", "Grand Total"};
+	{ "  Aces", "  Twos", "  Threes", "  Fours", "  Fives", "  Sixes",
+		"  Total Score", "  Bonus", "  Total", 
+		"  Three of a Kind", "  Four of a Kind", "  Full House",
+		"  Short Straight", "  Long Straight", "  YAHTZEE", "  Chance",
+		"  YAHTZEE BONUS", "  Lower Total", "  Upper Total", "  Grand Total"};
 
 	for (int i = 0; i <= 5; i++) // aces through sixes
 	{
@@ -228,6 +246,7 @@ void GameLogic::calcFinalScore(Player* player)
 	scoreSheet[17] += " [" + to_string(lowerTotal) + "]\n"; // lower total
 	scoreSheet[18] += " [" + to_string(upperTotal) + "]\n"; // upper total
 	scoreSheet[19] += " [" + to_string(lowerTotal + upperTotal) + "]\n"; // grand total
+	player->setGrandTotal(lowerTotal + upperTotal);
 
 	for (int i = 0; i < scoreSheet.size(); i++)
 		console.displayText(scoreSheet[i]);
@@ -264,4 +283,22 @@ void GameLogic::logScore(Player* player)
 		else
 			console.displayText("Slot already filled. Please chose another.\n");
 	} while (!slotFilled);
+}
+
+vector<string> GameLogic::getScoreSheet(Player* player)
+{
+	vector<string> scoreSheet =
+	{ "Aces", "Twos", "Threes", "Fours", "Fives", "Sixes",
+		"Three of a Kind", "Four of a Kind", "Full House",
+		"Short Straight", "Long Straight", "YAHTZEE", "Chance" };
+
+	for (int i = 0; i < 13; i++)
+	{
+		if (player->getScore(i) != -1)
+			scoreSheet[i] += " [" + to_string(player->getScore(i)) + "]\n";
+		else
+			scoreSheet[i] += " [empty]\n";
+	}
+
+	return scoreSheet;
 }

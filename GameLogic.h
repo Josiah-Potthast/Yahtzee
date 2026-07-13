@@ -20,5 +20,6 @@ public:
 	int calcScore(Player* player, int category);
 	void calcFinalScore(Player* player);
 	void logScore(Player* player);
+	vector<string> getScoreSheet(Player* player);
 };
 

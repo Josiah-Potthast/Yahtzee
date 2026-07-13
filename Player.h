@@ -9,6 +9,7 @@ private:
 	// threeOfAKind, fourOfAKInd, fullHouse, 
 	// smallStraight, largeStraight, yahtzee, chance;
 	int yahtzeeBonus;
+	int grandTotal;
 	Die* dice;
 	const int handSize;
 public:
@@ -19,8 +20,10 @@ public:
 	int getHandSize() const;
 	int getYahtzeeBonus() const;
 	int getScore(int category) const;
+	int getGrandTotal() const;
 	void addYahtzeeBonus();
 	void setScore(int category, int value);
+	void setGrandTotal(int value);
 	void rollDie(int dieNum);
 	void rollAllDice();
 };

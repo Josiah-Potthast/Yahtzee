@@ -10,6 +10,6 @@ using namespace std;
 
 int main()
 {
-	GameLogic game;
+	GameLogic game(2);
 	game.playGame();
 }

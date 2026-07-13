@@ -1,6 +1,8 @@
 #pragma once
+#include <iostream>
 #include <vector>
 #include "Die.h"
+using namespace std;
 class ConsoleUI
 {
 private:
