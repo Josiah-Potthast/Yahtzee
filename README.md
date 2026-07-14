@@ -21,7 +21,7 @@ Every turn, a player must score in one of the thirteen categories. Each category
 * Large Straight: Scores 40 points if all five dice are sequential (e.g. 2,3,1,5,4 would score 40 points)
 * Yahtzee: Scores 50 points if all five dice show the same number (e.g. 1,1,1,1,1 would score 50 points)
 * Chance: Total the pips on all dice (e.g. 3,5,6,3,5 would score 22 points)
-More details on scoring, and playing in general can be found [here](https://www.hasbro.com/common/instruct/yahtzee.pdf)
+* More details on scoring, and playing in general can be found [here](https://www.hasbro.com/common/instruct/yahtzee.pdf)
 ### Ending the Game
 After all players have filled all thirteen categories with a score or a zero, the program will total all total all category scores, add bonuses, and produce a grand total for each player. The player with the highest grand total wins. At this point a menu will ask if another game shold be started, allowing you to play again immediately, or end the program here.
   
